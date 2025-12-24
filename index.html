@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çalışan İzin & Görev Takip</title>
+    <meta name="description" content="Çalışan izin ve görev takip sistemi - Modern, kullanıcı dostu yönetim paneli">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f0f23">
+    <link rel="apple-touch-icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-clipboard-list"></i>
+                <span>İzin & Görev</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="employees">
+                <i class="fas fa-users"></i>
+                <span>Çalışanlar</span>
+            </a>
+            <a href="#" class="nav-item" data-section="leaves">
+                <i class="fas fa-calendar-alt"></i>
+                <span>İzin Yönetimi</span>
+            </a>
+            <a href="#" class="nav-item" data-section="tasks">
+                <i class="fas fa-tasks"></i>
+                <span>Görevler</span>
+            </a>
+            <a href="#" class="nav-item" data-section="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Raporlar</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">Yönetici</span>
+                    <span class="user-role">Admin</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Ara..." id="globalSearch">
+                </div>
+                <button class="notification-btn" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge">0</span>
+                </button>
+                <div class="current-date">
+                    <i class="fas fa-calendar"></i>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section class="content-section active" id="dashboardSection">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-employees">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalEmployees">0</span>
+                        <span class="stat-label">Toplam Çalışan</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-pending">
+                    <div class="stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="pendingLeaves">0</span>
+                        <span class="stat-label">Bekleyen İzin</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-tasks">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="activeTasks">0</span>
+                        <span class="stat-label">Aktif Görev</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-completed">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="completedTasks">0</span>
+                        <span class="stat-label">Tamamlanan Görev</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-doughnut"></i> İzin Türleri Dağılımı</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="leaveTypesChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Haftalık Görev İstatistikleri</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="weeklyTasksChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="activities-row">
+                <div class="activity-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Son Aktiviteler</h3>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <!-- Activities will be populated here -->
+                    </div>
+                </div>
+                <div class="calendar-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-week"></i> Bu Hafta İzinler</h3>
+                    </div>
+                    <div class="mini-calendar" id="miniCalendar">
+                        <!-- Calendar will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Employees Section -->
+        <section class="content-section" id="employeesSection">
+            <div class="section-header">
+                <h2>Çalışan Yönetimi</h2>
+                <button class="btn btn-primary" id="addEmployeeBtn">
+                    <i class="fas fa-plus"></i> Yeni Çalışan
+                </button>
+            </div>
+
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Departman:</label>
+                    <select id="filterDepartment">
+                        <option value="">Tümü</option>
+                        <option value="Yazılım">Yazılım</option>
+                        <option value="Pazarlama">Pazarlama</option>
+                        <option value="İnsan Kaynakları">İnsan Kaynakları</option>
+                        <option value="Muhasebe">Muhasebe</option>
+                        <option value="Satış">Satış</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Ara:</label>
+                    <input type="text" id="searchEmployee" placeholder="İsim veya email...">
+                </div>
+            </div>
+
+            <div class="employees-grid" id="employeesGrid">
+                <!-- Employee cards will be populated here -->
+            </div>
+        </section>
+
+        <!-- Leaves Section -->
+        <section class="content-section" id="leavesSection">
+            <div class="section-header">
+                <h2>İzin Yönetimi</h2>
+                <button class="btn btn-primary" id="addLeaveBtn">
+                    <i class="fas fa-plus"></i> Yeni İzin Talebi
+                </button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="pending">
+                    <i class="fas fa-hourglass-half"></i> Bekleyenler
+                    <span class="tab-badge" id="pendingBadge">0</span>
+                </button>
+                <button class="tab-btn" data-tab="approved">
+                    <i class="fas fa-check"></i> Onaylananlar
+                </button>
+                <button class="tab-btn" data-tab="rejected">
+                    <i class="fas fa-times"></i> Reddedilenler
+                </button>
+                <button class="tab-btn" data-tab="all">
+                    <i class="fas fa-list"></i> Tümü
+                </button>
+            </div>
+
+            <div class="leaves-table-container">
+                <table class="data-table" id="leavesTable">
+                    <thead>
+                        <tr>
+                            <th>Çalışan</th>
+                            <th>İzin Türü</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th>Gün</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leavesTableBody">
+                        <!-- Leave rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section class="content-section" id="tasksSection">
+            <div class="section-header">
+                <h2>Görev Yönetimi</h2>
+                <button class="btn btn-primary" id="addTaskBtn">
+                    <i class="fas fa-plus"></i> Yeni Görev
+                </button>
+            </div>
+
+            <div class="task-filters">
+                <div class="filter-group">
+                    <label>Öncelik:</label>
+                    <select id="filterPriority">
+                        <option value="">Tümü</option>
+                        <option value="low">Düşük</option>
+                        <option value="medium">Orta</option>
+                        <option value="high">Yüksek</option>
+                        <option value="urgent">Acil</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Durum:</label>
+                    <select id="filterStatus">
+                        <option value="">Tümü</option>
+                        <option value="pending">Beklemede</option>
+                        <option value="in-progress">Devam Ediyor</option>
+                        <option value="completed">Tamamlandı</option>
+                    </select>
+                </div>
+                <div class="view-toggles">
+                    <button class="view-btn active" data-view="kanban" title="Kanban Görünümü">
+                        <i class="fas fa-columns"></i>
+                    </button>
+                    <button class="view-btn" data-view="list" title="Liste Görünümü">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kanban View -->
+            <div class="kanban-board" id="kanbanBoard">
+                <div class="kanban-column" data-status="pending">
+                    <div class="column-header">
+                        <h4><i class="fas fa-clock"></i> Beklemede</h4>
+                        <span class="column-count" id="pendingCount">0</span>
+                    </div>
+                    <div class="column-tasks" id="pendingTasks">
+                        <!-- Tasks will be populated here -->
+                    </div>
+                </div>
+                <div class="kanban-column" data-status="in-progress">
+                    <div class="column-header">
+                        <h4><i class="fas fa-spinner"></i> Devam Ediyor</h4>
+                        <span class="column-count" id="inProgressCount">0</span>
+                    </div>
+                    <div class="column-tasks" id="inProgressTasks">
+                        <!-- Tasks will be populated here -->
+                    </div>
+                </div>
+                <div class="kanban-column" data-status="completed">
+                    <div class="column-header">
+                        <h4><i class="fas fa-check-circle"></i> Tamamlandı</h4>
+                        <span class="column-count" id="completedCount">0</span>
+                    </div>
+                    <div class="column-tasks" id="completedTasks">
+                        <!-- Tasks will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <div class="tasks-list-view hidden" id="tasksListView">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Görev</th>
+                            <th>Atanan</th>
+                            <th>Öncelik</th>
+                            <th>Son Tarih</th>
+                            <th>İlerleme</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody">
+                        <!-- Task rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section class="content-section" id="reportsSection">
+            <div class="section-header">
+                <h2>Raporlar</h2>
+                <button class="btn btn-secondary" id="exportReportBtn">
+                    <i class="fas fa-download"></i> Rapor İndir
+                </button>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-clock"></i> Çalışan Bazlı İzin Raporu</h3>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="employeeLeaveChart"></canvas>
+                    </div>
+                </div>
+                <div class="report-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tasks"></i> Departman Bazlı Görev Dağılımı</h3>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="departmentTaskChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h4>Bu Ay İzin Özeti</h4>
+                    <div class="summary-stats" id="monthlyLeaveSummary">
+                        <!-- Stats will be populated -->
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <h4>Görev Tamamlama Oranı</h4>
+                    <div class="completion-rate" id="taskCompletionRate">
+                        <div class="rate-circle">
+                            <span class="rate-value">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Employee Modal -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="employeeModalTitle">Yeni Çalışan Ekle</h3>
+                <button class="modal-close" data-modal="employeeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="employeeForm">
+                <input type="hidden" id="employeeId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeeName">Ad Soyad</label>
+                        <input type="text" id="employeeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeEmail">E-posta</label>
+                        <input type="email" id="employeeEmail" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeePhone">Telefon</label>
+                        <input type="tel" id="employeePhone">
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeDepartment">Departman</label>
+                        <select id="employeeDepartment" required>
+                            <option value="">Seçin...</option>
+                            <option value="Yazılım">Yazılım</option>
+                            <option value="Pazarlama">Pazarlama</option>
+                            <option value="İnsan Kaynakları">İnsan Kaynakları</option>
+                            <option value="Muhasebe">Muhasebe</option>
+                            <option value="Satış">Satış</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeePosition">Pozisyon</label>
+                        <input type="text" id="employeePosition" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeLeaveBalance">Yıllık İzin Hakkı (Gün)</label>
+                        <input type="number" id="employeeLeaveBalance" value="14" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="employeeStartDate">İşe Başlama Tarihi</label>
+                    <input type="date" id="employeeStartDate" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-modal="employeeModal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leave Modal -->
+    <div class="modal" id="leaveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="leaveModalTitle">Yeni İzin Talebi</h3>
+                <button class="modal-close" data-modal="leaveModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="leaveForm">
+                <input type="hidden" id="leaveId">
+                <div class="form-group">
+                    <label for="leaveEmployee">Çalışan</label>
+                    <select id="leaveEmployee" required>
+                        <option value="">Seçin...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leaveType">İzin Türü</label>
+                    <select id="leaveType" required>
+                        <option value="">Seçin...</option>
+                        <option value="annual">Yıllık İzin</option>
+                        <option value="sick">Hastalık İzni</option>
+                        <option value="excuse">Mazeret İzni</option>
+                        <option value="marriage">Evlilik İzni</option>
+                        <option value="maternity">Doğum İzni</option>
+                        <option value="bereavement">Vefat İzni</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="leaveStartDate">Başlangıç Tarihi</label>
+                        <input type="date" id="leaveStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="leaveEndDate">Bitiş Tarihi</label>
+                        <input type="date" id="leaveEndDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="leaveReason">Açıklama</label>
+                    <textarea id="leaveReason" rows="3" placeholder="İzin sebebini açıklayın..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-modal="leaveModal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Talep Oluştur</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Yeni Görev Oluştur</h3>
+                <button class="modal-close" data-modal="taskModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label for="taskTitle">Görev Başlığı</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Açıklama</label>
+                    <textarea id="taskDescription" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskAssignee">Atanan Kişi</label>
+                        <select id="taskAssignee" required>
+                            <option value="">Seçin...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Öncelik</label>
+                        <select id="taskPriority" required>
+                            <option value="low">Düşük</option>
+                            <option value="medium" selected>Orta</option>
+                            <option value="high">Yüksek</option>
+                            <option value="urgent">Acil</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskDeadline">Son Tarih</label>
+                        <input type="date" id="taskDeadline" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskStatus">Durum</label>
+                        <select id="taskStatus">
+                            <option value="pending">Beklemede</option>
+                            <option value="in-progress">Devam Ediyor</option>
+                            <option value="completed">Tamamlandı</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskProgress">İlerleme: <span id="progressValue">0</span>%</label>
+                    <input type="range" id="taskProgress" min="0" max="100" value="0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-modal="taskModal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="panel-header">
+            <h3>Bildirimler</h3>
+            <button class="clear-all-btn" id="clearNotifications">Temizle</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <!-- Notifications will be populated here -->
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
